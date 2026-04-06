@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Отчет</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; line-height: 1.5; color: #0f172a; }
+    h1 { margin-bottom: 0.25rem; }
+    .muted { color: #475569; margin-bottom: 1rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <h1>Отчет по кампании</h1>
+    <p class="muted">Загрузка...</p>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search || '');
+      var campaignId = params.get('campaign_id');
+      var root = document.getElementById('root');
+
+      function showError(msg) {
+        root.innerHTML = '<h1>Отчет</h1><p class="error">' + (msg || 'Не удалось загрузить данные') + '</p>';
+      }
+
+      if (!campaignId) {
+        showError('campaign_id не задан');
+        return;
+      }
+
+      function apiGet(url) {
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+      }
+
+      Promise.all([
+        apiGet('/api/campaigns/' + encodeURIComponent(campaignId)),
+        apiGet('/api/kpis')
+      ]).then(function (res) {
+        var campaign = res[0];
+        var kpis = res[1] || [];
+        var kpi = kpis.find(function (x) { return String(x.campaign_id) === String(campaign.id); }) || null;
+
+        return apiGet('/api/clients/' + encodeURIComponent(campaign.client_id)).then(function (client) {
+          var title = 'Отчет по кампании \"' + (campaign.name || '-') + '\"';
+          root.innerHTML =
+            '<h1>' + title + '</h1>' +
+            '<p class="muted">Клиент: ' + (client.name || '-') + '</p>' +
+            '<table>' +
+            '<thead><tr><th>Метрика</th><th>Значение</th></tr></thead>' +
+            '<tbody>' +
+            '<tr><td>Бюджет</td><td>' + (campaign.budget || 0) + ' ₽</td></tr>' +
+            '<tr><td>Расход</td><td>' + (campaign.spent || 0) + ' ₽</td></tr>' +
+            '<tr><td>CTR</td><td>' + ((kpi && kpi.ctr) ? kpi.ctr : 0) + '%</td></tr>' +
+            '<tr><td>CPC</td><td>' + ((kpi && kpi.cpc) ? kpi.cpc : 0) + ' ₽</td></tr>' +
+            '<tr><td>ROI</td><td>' + ((kpi && kpi.roi) ? kpi.roi : 0) + '%</td></tr>' +
+            '</tbody></table>';
+        });
+      }).catch(function (e) {
+        showError(e && e.message ? e.message : String(e));
+      });
+    })();
+  </script>
+</body>
+</html>
+

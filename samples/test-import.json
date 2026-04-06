@@ -1,0 +1,11 @@
+[
+  {
+    "campaign": "JSON-тест кампания",
+    "platform": "Google Ads",
+    "date": "2026-04-03",
+    "spend": 5000,
+    "ctr": 1.2,
+    "cpc": 40,
+    "roi": 95
+  }
+]

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="24" fill="#111827"/>
+  <circle cx="128" cy="96" r="42" fill="#f3d3b3"/>
+  <path d="M56 214c12-40 36-62 72-62s60 22 72 62" fill="#64748b"/>
+  <circle cx="112" cy="92" r="4" fill="#0f172a"/>
+  <circle cx="144" cy="92" r="4" fill="#0f172a"/>
+  <path d="M112 112c6 6 26 6 32 0" stroke="#0f172a" stroke-width="3" fill="none"/>
+  <text x="128" y="238" text-anchor="middle" fill="#cbd5e1" font-size="14" font-family="Arial">Сотрудник</text>
+</svg>
